@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quản lý cửa hàng tạp hóa</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#E9ECF2; --bg2:#C9D3E0;
+  --text:#1C222B; --text-2:#5B6472;
+  --accent:#2F6FE4; --accent2:#1B2A4A; --ok:#1E8E5A; --err:#C5221F;
+  --surface:rgba(255,255,255,0.55); --border:rgba(28,34,43,0.14);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg1:#14171C; --bg2:#232B38;
+    --text:#E8ECF1; --text-2:#9AA5B1;
+    --accent:#5B8DEF; --accent2:#9FB4D6; --ok:#5FD39A; --err:#F28B82;
+    --surface:rgba(255,255,255,0.055); --border:rgba(255,255,255,0.12);
+  }
+}
+:root[data-theme="dark"]{
+  --bg1:#14171C; --bg2:#232B38;
+  --text:#E8ECF1; --text-2:#9AA5B1;
+  --accent:#5B8DEF; --accent2:#9FB4D6; --ok:#5FD39A; --err:#F28B82;
+  --surface:rgba(255,255,255,0.055); --border:rgba(255,255,255,0.12);
+}
+:root[data-theme="light"]{
+  --bg1:#E9ECF2; --bg2:#C9D3E0;
+  --text:#1C222B; --text-2:#5B6472;
+  --accent:#2F6FE4; --accent2:#1B2A4A; --ok:#1E8E5A; --err:#C5221F;
+  --surface:rgba(255,255,255,0.55); --border:rgba(28,34,43,0.14);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;color:var(--text);font-family:'Roboto',sans-serif;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2)) fixed;
+  min-height:100vh;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+section{padding:64px 0;}
+p{color:var(--text-2);max-width:62ch;line-height:1.6;}
+
+nav{display:flex;align-items:center;justify-content:flex-end;gap:24px;padding:18px 24px;font-size:14px;}
+nav a{color:var(--text);}
+#themeToggle{
+  width:36px;height:36px;border-radius:50%;border:1px solid var(--border);
+  background:var(--surface);backdrop-filter:blur(8px);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:var(--text);padding:0;
+}
+#themeToggle svg{width:17px;height:17px;}
+
+.hero{text-align:center;padding:32px 0 48px;}
+.hero h1{font-size:clamp(30px,5vw,44px);font-weight:400;margin:0 0 10px;}
+.hero .sub{margin:0 auto 0;font-size:16px;}
+
+.glass{background:var(--surface);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:16px;}
+.gradient-btn{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:14px;
+  cursor:pointer;font-family:'Roboto',sans-serif;
+}
+
+.head{max-width:60ch;margin:0 auto 32px;text-align:center;}
+.head h2{font-size:26px;font-weight:400;margin:0;}
+.head p{margin:10px auto 0;}
+
+/* live table dashboard */
+.dashboard{padding:28px;margin-top:40px;}
+.stat-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:22px;}
+.stat-box{
+  flex:1;min-width:180px;max-width:240px;padding:16px 20px;border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;text-align:left;
+}
+.stat-box .v{font-family:'Roboto Mono',monospace;font-size:19px;font-weight:500;}
+.stat-box .l{font-size:12px;opacity:.85;margin-top:2px;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+thead th{
+  text-align:left;padding:10px 10px;font-weight:500;font-size:12px;color:var(--text-2);
+  border-bottom:1px solid var(--border);
+}
+tbody td{padding:11px 10px;border-bottom:1px solid var(--border);font-family:'Roboto Mono',monospace;}
+tbody tr.low td{color:var(--err);}
+tbody tr:last-child td{border-bottom:none;}
+.table-wrap{overflow-x:auto;}
+.empty-row td{text-align:center;color:var(--text-2);font-family:'Roboto',sans-serif;padding:24px 0;}
+
+/* manage tabs/forms */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:24px;}
+.tab{
+  border:1px solid var(--border);background:var(--surface);color:var(--text-2);
+  padding:9px 16px;border-radius:999px;font-size:13.5px;cursor:pointer;font-family:'Roboto',sans-serif;
+}
+.tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;}
+.panel{max-width:520px;margin:0 auto;padding:24px;}
+.panel form{display:flex;flex-direction:column;gap:10px;}
+.panel input,.panel select{
+  padding:10px 14px;border-radius:8px;border:1px solid var(--border);
+  background:rgba(255,255,255,0.08);color:var(--text);font-family:'Roboto',sans-serif;font-size:14px;outline:none;
+}
+.panel input::placeholder{color:var(--text-2);}
+.panel button[type=submit]{width:100%;}
+.result{max-width:520px;margin:18px auto 0;font-family:'Roboto Mono',monospace;font-size:13.5px;text-align:center;min-height:20px;}
+.result.ok{color:var(--ok);} .result.err{color:var(--err);}
+
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.card{padding:22px;}
+.card .tag{font-family:'Roboto Mono',monospace;font-size:12px;color:var(--accent);}
+.card h3{font-size:17px;font-weight:500;margin:8px 0 6px;}
+.card p{font-size:14px;margin:0;}
+
+.struct-wrap{display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start;}
+.code-card{flex:1.1;min-width:260px;padding:22px;font-family:'Roboto Mono',monospace;font-size:14px;line-height:1.8;overflow-x:auto;}
+.struct-notes{flex:1;min-width:240px;}
+.struct-notes dt{font-weight:500;font-family:'Roboto Mono',monospace;font-size:14px;color:var(--accent);}
+.struct-notes dd{margin:4px 0 18px;font-size:14px;color:var(--text-2);}
+
+.flow-list{display:flex;flex-direction:column;gap:18px;max-width:560px;margin:0 auto;}
+.flow-item{display:flex;gap:16px;align-items:flex-start;text-align:left;}
+.flow-item .n{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-family:'Roboto Mono',monospace;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.flow-item span{display:block;font-size:14px;color:var(--text-2);margin-top:2px;}
+
+.testtable{width:100%;border-collapse:collapse;font-size:14px;}
+.testtable th,.testtable td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--border);}
+.testtable th{font-weight:500;color:var(--text-2);font-size:12px;}
+.testtable td.pass{color:var(--ok);font-family:'Roboto Mono',monospace;}
+
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;}
+.member{padding:20px;text-align:center;}
+.member .name{font-size:17px;font-weight:500;}
+.member .fn{font-family:'Roboto Mono',monospace;font-size:12px;color:var(--text-2);margin-top:8px;display:block;}
+
+.faq-item{border-bottom:1px solid var(--border);padding:18px 0;max-width:680px;margin:0 auto;text-align:left;}
+.faq-item h3{font-size:15px;font-weight:500;margin:0;}
+.faq-item p{font-size:14px;margin:6px 0 0;}
+
+footer{text-align:center;padding:28px 0;font-size:13px;color:var(--text-2);}
+
+@media(max-width:760px){ .grid3{grid-template-columns:1fr 1fr;} }
+@media(max-width:520px){ .grid3{grid-template-columns:1fr;} }
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#manage">Quản lý</a>
+  <a href="#team">Nhóm</a>
+  <button id="themeToggle" aria-label="Đổi giao diện sáng/tối">
+    <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></svg>
+  </button>
+</nav>
+
+<section class="hero" id="demo">
+  <div class="wrap">
+    <h1>Quản lý cửa hàng tạp hóa</h1>
+    <p class="sub">Bảng dưới đây cập nhật trực tiếp theo mọi thao tác ở mục Quản lý bên dưới.</p>
+
+    <div class="dashboard glass">
+      <div class="stat-row">
+        <div class="stat-box"><div class="v" id="statTon">—</div><div class="l">Giá trị tồn kho</div></div>
+        <div class="stat-box"><div class="v" id="statLoi">—</div><div class="l">Lợi nhuận đã thu</div></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mã</th><th>Tên hàng</th><th>ĐVT</th><th>Giá nhập</th><th>Giá bán</th><th>Tồn</th><th>Đã bán</th></tr></thead>
+          <tbody id="liveTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="manage">
+  <div class="wrap">
+    <div class="head"><h2>Quản lý</h2><p>Chọn thao tác rồi điền thông tin — bảng phía trên sẽ cập nhật ngay.</p></div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="them">Thêm hàng</button>
+      <button class="tab" data-tab="nhap">Nhập thêm</button>
+      <button class="tab" data-tab="ban">Bán hàng</button>
+      <button class="tab" data-tab="sx">Sắp xếp</button>
+    </div>
+
+    <div class="panel glass" data-panel="them">
+      <form data-form="them">
+        <input name="ma" placeholder="Mã hàng (vd: MH02)" required>
+        <input name="ten" placeholder="Tên hàng" required>
+        <input name="donVi" placeholder="Đơn vị (Goi, Chai...)" required>
+        <input name="giaNhap" type="number" placeholder="Giá nhập" required>
+        <input name="giaBan" type="number" placeholder="Giá bán (phải > giá nhập)" required>
+        <input name="soLuongTon" type="number" placeholder="Số lượng tồn" required>
+        <button type="submit" class="gradient-btn">Thêm mặt hàng</button>
+      </form>
+    </div>
+
+    <div class="panel glass" data-panel="nhap" hidden>
+      <form data-form="nhap">
+        <input name="ma" placeholder="Mã hàng" required>
+        <input name="sl" type="number" placeholder="Số lượng nhập thêm" required>
+        <button type="submit" class="gradient-btn">Nhập thêm</button>
+      </form>
+    </div>
+
+    <div class="panel glass" data-panel="ban" hidden>
+      <form data-form="ban">
+        <input name="ma" placeholder="Mã hàng" required>
+        <input name="sl" type="number" placeholder="Số lượng bán" required>
+        <button type="submit" class="gradient-btn">Bán hàng</button>
+      </form>
+    </div>
+
+    <div class="panel glass" data-panel="sx" hidden>
+      <form data-form="sx">
+        <select name="mode"><option value="1">Theo tên A–Z</option><option value="2">Theo số lượng bán giảm dần</option></select>
+        <button type="submit" class="gradient-btn">Sắp xếp</button>
+      </form>
+    </div>
+
+    <div class="result" id="manageResult"></div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="head"><h2>Sáu chức năng chính</h2><p>Mỗi chức năng ứng với một hàm C tương ứng.</p></div>
+    <div class="grid3">
+      <div class="card glass"><span class="tag">themMatHang()</span><h3>Thêm mặt hàng</h3><p>Kiểm tra trùng mã, bắt buộc giá bán cao hơn giá nhập.</p></div>
+      <div class="card glass"><span class="tag">nhapThemHang()</span><h3>Nhập thêm hàng</h3><p>Cộng dồn số lượng vào tồn kho.</p></div>
+      <div class="card glass"><span class="tag">banHang()</span><h3>Bán hàng</h3><p>Kiểm tra đủ hàng trước khi trừ kho, tính tiền khách trả.</p></div>
+      <div class="card glass"><span class="tag">hienThiDS()</span><h3>Hiển thị &amp; cảnh báo</h3><p>In danh sách, lọc riêng hàng tồn dưới 5 (đỏ trong bảng).</p></div>
+      <div class="card glass"><span class="tag">tongKhoLoiNhuan()</span><h3>Thống kê</h3><p>Cộng dồn giá trị tồn kho và lợi nhuận đã thu.</p></div>
+      <div class="card glass"><span class="tag">sapXepTen/Ban()</span><h3>Sắp xếp</h3><p>Theo tên A–Z hoặc theo số lượng bán.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="struct">
+  <div class="wrap">
+    <div class="head"><h2>Cấu trúc dữ liệu</h2><p>Toàn bộ cửa hàng chỉ là một mảng của struct này.</p></div>
+    <div class="struct-wrap">
+      <div class="code-card glass">
+typedef struct {<br>
+&nbsp;&nbsp;char maHang[10], tenHang[40], donVi[10];<br>
+&nbsp;&nbsp;long giaNhap, giaBan;<br>
+&nbsp;&nbsp;int soLuongTon, daBan;<br>
+} MatHang;
+      </div>
+      <dl class="struct-notes">
+        <dt>maHang, tenHang, donVi</dt><dd>mã, tên, đơn vị tính.</dd>
+        <dt>giaNhap, giaBan</dt><dd>dùng long để tránh tràn số khi nhân với số lượng lớn.</dd>
+        <dt>soLuongTon, daBan</dt><dd>tồn kho hiện tại và số lượng đã bán.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="wrap">
+    <div class="head"><h2>Luồng hoạt động</h2><p>Vòng lặp menu lặp lại cho đến khi chọn 0.</p></div>
+    <div class="flow-list">
+      <div class="flow-item"><div class="n">1</div><div><b>Chọn chức năng 1–6</b><span>Thêm hàng, nhập kho, bán hàng, xem danh sách, thống kê, sắp xếp.</span></div></div>
+      <div class="flow-item"><div class="n">2</div><div><b>Kiểm tra dữ liệu</b><span>Trùng mã, giá bán thấp hơn giá nhập, bán vượt tồn kho đều bị chặn.</span></div></div>
+      <div class="flow-item"><div class="n">3</div><div><b>Cập nhật &amp; in kết quả</b><span>Mảng cập nhật ngay, kết quả in ra tức thì.</span></div></div>
+      <div class="flow-item"><div class="n">0</div><div><b>Chọn 0 để thoát</b><span>Vòng lặp do-while kết thúc.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="test">
+  <div class="wrap">
+    <div class="head"><h2>Kết quả kiểm thử</h2><p>Có kiểm tra cả dữ liệu sai, không chỉ chạy đúng với dữ liệu đẹp.</p></div>
+    <table class="testtable">
+      <tr><th>Input</th><th>Kỳ vọng</th><th>Kết quả</th></tr>
+      <tr><td>Giá bán ≤ giá nhập</td><td>Yêu cầu nhập lại giá</td><td class="pass">Đạt</td></tr>
+      <tr><td>Bán 80 gói, tồn 70</td><td>Báo không đủ hàng</td><td class="pass">Đạt</td></tr>
+      <tr><td>Bán 30 gói, giá 4.500đ</td><td>Thu đúng 135.000đ</td><td class="pass">Đạt</td></tr>
+      <tr><td>Sắp xếp theo tên</td><td>Đúng thứ tự A–Z</td><td class="pass">Đạt</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="team">
+  <div class="wrap">
+    <div class="head"><h2>Nhóm thực hiện</h2><p>Mỗi người giữ ít nhất một chức năng chính.</p></div>
+    <div class="team-grid">
+      <div class="member glass"><div class="name">Việt</div><p style="font-size:13px;margin:6px 0 0;">Thêm, nhập thêm hàng</p><span class="fn">themMatHang · nhapThemHang</span></div>
+      <div class="member glass"><div class="name">Duy</div><p style="font-size:13px;margin:6px 0 0;">Hiển thị, cảnh báo tồn</p><span class="fn">hienThiDS · lietKeSapHet</span></div>
+      <div class="member glass"><div class="name">Khải</div><p style="font-size:13px;margin:6px 0 0;">Bán hàng, lợi nhuận</p><span class="fn">banHang · tongKhoLoiNhuan</span></div>
+      <div class="member glass"><div class="name">Nguyên</div><p style="font-size:13px;margin:6px 0 0;">Sắp xếp, menu, kiểm thử</p><span class="fn">sapXepTen/Ban · swap · main</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="head"><h2>Hỏi đáp nhanh</h2></div>
+    <div class="faq-item"><h3>Vì sao swap phải nhận con trỏ?</h3><p>C truyền tham số theo tham trị — không dùng con trỏ thì chỉ hoán đổi bản sao, mảng gốc không đổi.</p></div>
+    <div class="faq-item"><h3>Vì sao dùng long thay vì int cho tiền?</h3><p>int tối đa khoảng 2,14 tỷ, nhân tồn kho với đơn giá rất dễ tràn số.</p></div>
+    <div class="faq-item"><h3>banHang trả về gì khi thất bại?</h3><p>Trả về 0 khi vượt tồn kho hoặc số lượng không hợp lệ.</p></div>
+  </div>
+</section>
+
+<footer>Bài tập lớn · Nhập môn lập trình C</footer>
+
+<script>
+(function(){
+  /* ---------- theme toggle (minimal line icon) ---------- */
+  const root = document.documentElement;
+  const toggleBtn = document.getElementById('themeToggle');
+  const icon = document.getElementById('themeIcon');
+  const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>';
+  const MOON = '<path d="M20 14.5A8.5 8.5 0 119.5 4 7 7 0 0020 14.5z"/>';
+  function isDarkNow(){
+    const t = root.getAttribute('data-theme');
+    return t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function refreshIcon(){ icon.innerHTML = isDarkNow() ? SUN : MOON; }
+  function applyTheme(t){
+    if(t) root.setAttribute('data-theme', t); else root.removeAttribute('data-theme');
+    refreshIcon();
+  }
+  let saved = null;
+  try{ saved = localStorage.getItem('theme'); }catch(e){}
+  applyTheme(saved);
+  toggleBtn.addEventListener('click', ()=>{
+    const next = isDarkNow() ? 'light' : 'dark';
+    applyTheme(next);
+    try{ localStorage.setItem('theme', next); }catch(e){}
+  });
+
+  /* ---------- shared store logic ---------- */
+  let ds = [{maHang:'MH01',tenHang:'Mi Hao Hao',donVi:'Goi',giaNhap:3500,giaBan:4500,soLuongTon:100,daBan:0}];
+  function timMatHang(ma){ return ds.find(m=>m.maHang===ma) || null; }
+  function formatTien(n){
+    let s = Math.trunc(Math.abs(n)).toString(), o='';
+    for(let i=0;i<s.length;i++){ o+=s[i]; const rem=s.length-1-i; if(rem%3===0 && i!==s.length-1) o+='.'; }
+    return (n<0?'-':'')+o;
+  }
+  function renderAll(){
+    const tbody = document.getElementById('liveTbody');
+    tbody.innerHTML = '';
+    if(ds.length===0){
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="7">Danh sách rỗng — thêm mặt hàng đầu tiên bên dưới.</td></tr>';
+    } else {
+      ds.forEach(m=>{
+        const tr = document.createElement('tr');
+        if(m.soLuongTon < 5) tr.className = 'low';
+        tr.innerHTML = '<td>'+m.maHang+'</td><td>'+m.tenHang+'</td><td>'+m.donVi+'</td><td>'+
+          formatTien(m.giaNhap)+'</td><td>'+formatTien(m.giaBan)+'</td><td>'+m.soLuongTon+'</td><td>'+m.daBan+'</td>';
+        tbody.appendChild(tr);
+      });
+    }
+    let tonKho=0, loiNhuan=0;
+    ds.forEach(m=>{ tonKho+=m.soLuongTon*m.giaNhap; loiNhuan+=m.daBan*(m.giaBan-m.giaNhap); });
+    document.getElementById('statTon').textContent = formatTien(tonKho)+'đ';
+    document.getElementById('statLoi').textContent = formatTien(loiNhuan)+'đ';
+  }
+
+  /* ---------- manage panel ---------- */
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.panel');
+  const resultEl = document.getElementById('manageResult');
+  tabs.forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      tabs.forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      panels.forEach(p=>p.hidden = p.dataset.panel !== tab.dataset.tab);
+      resultEl.textContent=''; resultEl.className='result';
+    });
+  });
+  function showResult(text, ok){ resultEl.textContent = text; resultEl.className = 'result ' + (ok?'ok':'err'); }
+
+  document.querySelector('form[data-form="them"]').addEventListener('submit', e=>{
+    e.preventDefault();
+    const f = e.target, ma=f.ma.value.trim(), ten=f.ten.value.trim(), donVi=f.donVi.value.trim();
+    const giaNhap=parseFloat(f.giaNhap.value), giaBan=parseFloat(f.giaBan.value), sl=parseInt(f.soLuongTon.value);
+    if(timMatHang(ma)){ showResult('Mã hàng đã tồn tại!', false); return; }
+    if(giaBan<=giaNhap){ showResult('Giá bán phải cao hơn giá nhập!', false); return; }
+    if(sl<0){ showResult('Số lượng tồn phải ≥ 0!', false); return; }
+    ds.push({maHang:ma,tenHang:ten,donVi,giaNhap,giaBan,soLuongTon:sl,daBan:0});
+    showResult('Đã thêm "'+ten+'".', true); f.reset(); renderAll();
+  });
+  document.querySelector('form[data-form="nhap"]').addEventListener('submit', e=>{
+    e.preventDefault();
+    const f=e.target, m=timMatHang(f.ma.value.trim()), sl=parseInt(f.sl.value);
+    if(!m){ showResult('Không tìm thấy mã hàng!', false); return; }
+    if(sl<=0){ showResult('Số lượng nhập phải > 0!', false); return; }
+    m.soLuongTon+=sl; showResult('Tồn kho "'+m.tenHang+'" hiện: '+m.soLuongTon, true); f.reset(); renderAll();
+  });
+  document.querySelector('form[data-form="ban"]').addEventListener('submit', e=>{
+    e.preventDefault();
+    const f=e.target, m=timMatHang(f.ma.value.trim()), sl=parseInt(f.sl.value);
+    if(!m){ showResult('Không tìm thấy mã hàng!', false); return; }
+    if(sl>0 && sl<=m.soLuongTon){ m.soLuongTon-=sl; m.daBan+=sl; showResult('Khách trả: '+formatTien(sl*m.giaBan)+'đ', true); f.reset(); renderAll(); }
+    else showResult('Không đủ hàng, còn '+m.soLuongTon+' '+m.donVi, false);
+  });
+  document.querySelector('form[data-form="sx"]').addEventListener('submit', e=>{
+    e.preventDefault();
+    const mode = e.target.mode.value;
+    if(mode==='1') ds.sort((a,b)=>a.tenHang.localeCompare(b.tenHang)); else ds.sort((a,b)=>b.daBan-a.daBan);
+    showResult('Đã sắp xếp theo '+(mode==='1'?'tên A–Z':'số lượng bán'), true); renderAll();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
